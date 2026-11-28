@@ -1,0 +1,109 @@
+getgenv().Config = {
+
+    WebhookURL = "",
+
+    SelectTeam = "Pirates", -- "Marines"
+
+    Mode = "FruitInstantKill",
+
+    LowHp = 4000,
+
+    UsePortalC = true,
+
+    BoostFPS = true,
+
+    AutoV3 = true,
+
+    AutoV4 = true,
+
+    UseM1 = true,
+
+    UseM1Gun = true,
+
+    Region = "Singapore", -- "Hong Kong", "Japan", "United States", "Germany"; "" = mọi khu vực
+
+    SkipRace = {"Fishman", "Draco"}, -- "Human", "Skypiea", "Cyborg", "Ghoul", "Mink"; {} = không lọc
+
+    IgnoredFruits = {
+
+        ["Portal"] = false,
+
+        ["Kitsune"] = false,
+
+        ["Dragon"] = false,
+
+        ["Tiger"] = false,
+
+        ["T-Rex"] = false,
+
+        ["Mammoth"] = false,
+
+        ["Yeti"] = false,
+
+        ["Buddha"] = false,
+
+        ["Control"] = false,
+
+        ["Dough"] = false,
+
+        ["Pain"] = false,
+
+        ["Gas"] = false,
+
+    },
+
+    Skills = {
+
+        ["Fruit"] = {
+
+            ["Enable"] = true,
+
+            ["Z"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+            ["X"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+            ["C"] = {["Enable"] = false, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+            ["V"] = {["Enable"] = false, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+            ["F"] = {["Enable"] = false, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+        },
+
+        ["Sword"] = {
+
+            ["Enable"] = true,
+
+            ["Z"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+            ["X"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+        },
+
+        ["Melee"] = {
+
+            ["Enable"] = true,
+
+            ["Z"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+            ["X"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+            ["C"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+        },
+
+        ["Gun"] = {
+
+            ["Enable"] = true,
+
+            ["Z"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+            ["X"] = {["Enable"] = true, ["HoldTime"] = 0.06, ["Priority"] = 0},
+
+        },
+
+    }
+
+}
+
+loadstring(game:HttpGet("https://raw.githubusercontent.com/tawaix/TrashHub/refs/heads/main/BF-AutoBounty"))()
