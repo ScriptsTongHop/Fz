@@ -1,0 +1,2242 @@
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+
+if getgenv().RobloxCore then
+	getgenv().RobloxCore:Destroy()
+end
+
+local robloxCore = {}
+
+getgenv().RobloxCore = robloxCore
+
+local t1 = {
+	English = {
+		title = "JJS Auto Builder",
+		gui_toggle_label = "GUI",
+		build_tab = "Build",
+		options_tab = "Options",
+		info_tab = "Info",
+		stealer_tab = "Stealer",
+		asset_id_placeholder = "Asset ID or Filename...",
+		load_id_button = "Load ID",
+		load_file_button = "Load File",
+		build_button = "BUILD",
+		pause_button = "Pause",
+		resume_button = "Resume",
+		stop_button = "Stop",
+		destroy_button = "Destroy",
+		status_idle = "Idle",
+		status_loading = "Loading model...",
+		status_loaded = "Model Loaded: %s",
+		status_error_load = "Error: Failed to load asset.",
+		status_error_no_parts = "Model has no parts to build.",
+		status_error_no_player = "Player root not found.",
+		status_building = "Building (%d/%d)",
+		status_paused = "Paused",
+		status_stopped = "Build stopped.",
+		status_complete = "Build complete.",
+		status_destroyed = "Last build destroyed.",
+		status_nothing_to_destroy = "Nothing to destroy.",
+		language_setting = "Language",
+		build_delay_setting = "Build Delay (s)",
+		rotation_setting = "Rotation (Y-Axis)",
+		offset_z_setting = "Offset Z (Forward)",
+		model_name_label = "Model Name:",
+		part_count_label = "Part Count:",
+		script_count_label = "Script Count:",
+		not_available = "N/A",
+		steal_button = "STEAL CURRENT BUILD",
+		stealer_status_idle = "Ready to copy the map\'s buildable parts.",
+		stealer_status_stealing = "Scanning map... Found %d parts.",
+		stealer_status_success = "Success! Saved to: %s",
+		stealer_status_fail = "Failed to steal build. See console for errors.",
+		stealer_status_notfound = "Could not find any parts in the target folders.",
+		status_loading_file = "Loading from file...",
+		status_error_fileread = "Error: Could not read file or file is empty.",
+		status_error_fileparse = "Error: Invalid file format (not valid JSON/TXT).",
+		list_files_button = "List",
+		status_no_files_found = "No files found."
+	},
+	["Tiếng Việt (Vietnamese)"] = {
+		title = "JJS Tự Động Xây Dựng",
+		gui_toggle_label = "Giao diện",
+		build_tab = "Xây dựng",
+		options_tab = "Tùy chọn",
+		info_tab = "Thông tin",
+		stealer_tab = "Sao chép",
+		asset_id_placeholder = "ID tài nguyên hoặc tên file...",
+		load_id_button = "Tải ID",
+		load_file_button = "Tải file",
+		build_button = "XÂY DỰNG",
+		pause_button = "Tạm dừng",
+		resume_button = "Tiếp tục",
+		stop_button = "Dừng",
+		destroy_button = "Phá hủy",
+		status_idle = "Đang chờ",
+		status_loading = "Đang tải mô hình...",
+		status_loaded = "Đã tải mô hình: %s",
+		status_error_load = "Lỗi: Không tải được tài nguyên.",
+		status_error_no_parts = "Mô hình không có phần nào để xây dựng.",
+		status_error_no_player = "Không tìm thấy root của người chơi.",
+		status_building = "Đang xây dựng (%d/%d)",
+		status_paused = "Đã tạm dừng",
+		status_stopped = "Đã dừng xây dựng.",
+		status_complete = "Xây dựng hoàn tất.",
+		status_destroyed = "Đã phá hủy bản xây dựng gần nhất.",
+		status_nothing_to_destroy = "Không có gì để phá hủy.",
+		language_setting = "Ngôn ngữ",
+		build_delay_setting = "Độ trễ xây dựng (giây)",
+		rotation_setting = "Xoay (trục Y)",
+		offset_z_setting = "Lệch Z (phía trước)",
+		model_name_label = "Tên mô hình:",
+		part_count_label = "Số phần:",
+		script_count_label = "Số script:",
+		not_available = "Không có",
+		steal_button = "SAO CHÉP BẢN XÂY DỰNG HIỆN TẠI",
+		stealer_status_idle = "Sẵn sàng sao chép các phần có thể xây dựng của map.",
+		stealer_status_stealing = "Đang quét map... Tìm thấy %d phần.",
+		stealer_status_success = "Thành công! Đã lưu vào: %s",
+		stealer_status_fail = "Sao chép thất bại. Xem console để biết lỗi.",
+		stealer_status_notfound = "Không tìm thấy phần nào trong các thư mục mục tiêu.",
+		status_loading_file = "Đang tải từ file...",
+		status_error_fileread = "Lỗi: Không đọc được file hoặc file trống.",
+		status_error_fileparse = "Lỗi: Định dạng file không hợp lệ (không phải JSON/TXT hợp lệ).",
+		list_files_button = "Danh sách",
+		status_no_files_found = "Không tìm thấy file nào."
+	},
+	["العربية (Arabic)"] = {
+		title = "JJS منشئ تلقائي",
+		gui_toggle_label = "واجهة",
+		build_tab = "بناء",
+		options_tab = "خيارات",
+		info_tab = "معلومات",
+		stealer_tab = "سارق",
+		asset_id_placeholder = "معرف الأصل أو اسم الملف...",
+		load_id_button = "تحميل المعرف",
+		load_file_button = "تحميل ملف",
+		build_button = "بناء",
+		pause_button = "إيقاف مؤقت",
+		resume_button = "استئناف",
+		stop_button = "إيقاف",
+		destroy_button = "تدمير",
+		status_idle = "خامل",
+		status_loading = "جاري تحميل النموذج...",
+		status_loaded = "تم تحميل النموذج: %s",
+		status_error_load = "خطأ: فشل تحميل الأصل.",
+		status_error_no_parts = "النموذج لا يحتوي على أجزاء للبناء.",
+		status_error_no_player = "لم يتم العثور على جذر اللاعب.",
+		status_building = "جاري البناء (%d/%d)",
+		status_paused = "متوقف مؤقتاً",
+		status_stopped = "توقف البناء.",
+		status_complete = "اكتمل البناء.",
+		status_destroyed = "تم تدمير آخر بناء.",
+		status_nothing_to_destroy = "لا يوجد شيء لتدميره.",
+		language_setting = "اللغة",
+		build_delay_setting = "تأخير البناء (ث)",
+		rotation_setting = "الدوران (المحور Y)",
+		offset_z_setting = "الإزاحة Z (للأمام)",
+		model_name_label = "اسم النموذج:",
+		part_count_label = "عدد الأجزاء:",
+		script_count_label = "عدد البرامج النصية:",
+		not_available = "غير متاح",
+		steal_button = "سرقة البناء الحالي",
+		stealer_status_idle = "جاهز لنسخ أجزاء الخريطة القابلة للبناء.",
+		stealer_status_stealing = "جاري فحص الخريطة... تم العثور على %d أجزاء.",
+		stealer_status_success = "نجاح! تم الحفظ في: %s",
+		stealer_status_fail = "فشل سرقة البناء. انظر وحدة التحكم للأخطاء.",
+		stealer_status_notfound = "تعذر العثور على أي أجزاء في المجلدات المستهدفة.",
+		status_loading_file = "جاري التحميل من ملف...",
+		status_error_fileread = "خطأ: تعذر قراءة الملف أو الملف فارغ.",
+		status_error_fileparse = "خطأ: تنسيق ملف غير صالح (ليس JSON/TXT صالحًا).",
+		list_files_button = "قائمة",
+		status_no_files_found = "لم يتم العثور على ملفات."
+	},
+	["中文 (Chinese)"] = {
+		title = "JJS 自动构建器",
+		gui_toggle_label = "界面",
+		build_tab = "建造",
+		options_tab = "选项",
+		info_tab = "信息",
+		stealer_tab = "窃取器",
+		asset_id_placeholder = "资源ID或文件名...",
+		load_id_button = "加载ID",
+		load_file_button = "加载文件",
+		build_button = "建造",
+		pause_button = "暂停",
+		resume_button = "继续",
+		stop_button = "停止",
+		destroy_button = "销毁",
+		status_idle = "空闲",
+		status_loading = "正在加载模型...",
+		status_loaded = "模型已加载: %s",
+		status_error_load = "错误: 加载资源失败。",
+		status_error_no_parts = "模型没有可供建造的零件。",
+		status_error_no_player = "未找到玩家根目录。",
+		status_building = "建造中 (%d/%d)",
+		status_paused = "已暂停",
+		status_stopped = "建造已停止。",
+		status_complete = "建造完成。",
+		status_destroyed = "上次的建造已销毁。",
+		status_nothing_to_destroy = "无可销毁之物。",
+		language_setting = "语言",
+		build_delay_setting = "建造延迟 (秒)",
+		rotation_setting = "旋转 (Y轴)",
+		offset_z_setting = "Z轴偏移 (向前)",
+		model_name_label = "模型名称:",
+		part_count_label = "零件数量:",
+		script_count_label = "脚本数量:",
+		not_available = "不适用",
+		steal_button = "窃取当前建造",
+		stealer_status_idle = "准备复制地图的可建造零件。",
+		stealer_status_stealing = "正在扫描地图... 找到 %d 个零件。",
+		stealer_status_success = "成功！已保存至: %s",
+		stealer_status_fail = "窃取建造失败。请查看控制台错误信息。",
+		stealer_status_notfound = "在目标文件夹中找不到任何零件。",
+		status_loading_file = "从文件加载中...",
+		status_error_fileread = "错误: 无法读取文件或文件为空。",
+		status_error_fileparse = "错误: 文件格式无效 (不是有效的JSON/TXT)。",
+		list_files_button = "列表",
+		status_no_files_found = "未找到文件。"
+	},
+	["Deutsch (German)"] = {
+		title = "JJS Auto-Bauer",
+		gui_toggle_label = "GUI",
+		build_tab = "Bauen",
+		options_tab = "Optionen",
+		info_tab = "Info",
+		stealer_tab = "Stealer",
+		asset_id_placeholder = "Asset-ID oder Dateiname...",
+		load_id_button = "ID laden",
+		load_file_button = "Datei laden",
+		build_button = "BAUEN",
+		pause_button = "Pause",
+		resume_button = "Fortsetzen",
+		stop_button = "Stopp",
+		destroy_button = "Zerstören",
+		status_idle = "Leerlauf",
+		status_loading = "Lade Modell...",
+		status_loaded = "Modell geladen: %s",
+		status_error_load = "Fehler: Asset konnte nicht geladen werden.",
+		status_error_no_parts = "Modell hat keine Teile zum Bauen.",
+		status_error_no_player = "Spieler-Wurzel nicht gefunden.",
+		status_building = "Bauen (%d/%d)",
+		status_paused = "Pausiert",
+		status_stopped = "Bau gestoppt.",
+		status_complete = "Bau abgeschlossen.",
+		status_destroyed = "Letzter Bau zerstört.",
+		status_nothing_to_destroy = "Nichts zu zerstören.",
+		language_setting = "Sprache",
+		build_delay_setting = "Bauverzögerung (s)",
+		rotation_setting = "Rotation (Y-Achse)",
+		offset_z_setting = "Offset Z (Vorwärts)",
+		model_name_label = "Modellname:",
+		part_count_label = "Teileanzahl:",
+		script_count_label = "Skriptanzahl:",
+		not_available = "N/A",
+		steal_button = "AKTUELLEN BAU STEHLEN",
+		stealer_status_idle = "Bereit, die baubaren Teile der Karte zu kopieren.",
+		stealer_status_stealing = "Scanne Karte... %d Teile gefunden.",
+		stealer_status_success = "Erfolg! Gespeichert unter: %s",
+		stealer_status_fail = "Fehler beim Stehlen des Baus. Siehe Konsole für Fehler.",
+		stealer_status_notfound = "Keine Teile in den Zielordnern gefunden.",
+		status_loading_file = "Lade aus Datei...",
+		status_error_fileread = "Fehler: Datei konnte nicht gelesen werden oder ist leer.",
+		status_error_fileparse = "Fehler: Ungültiges Dateiformat (kein gültiges JSON/TXT).",
+		list_files_button = "Liste",
+		status_no_files_found = "Keine Dateien gefunden."
+	},
+	["Español (Spanish)"] = {
+		title = "Autoconstructor JJS",
+		gui_toggle_label = "GUI",
+		build_tab = "Construir",
+		options_tab = "Opciones",
+		info_tab = "Info",
+		stealer_tab = "Copiar",
+		asset_id_placeholder = "ID de Activo o Archivo...",
+		load_id_button = "Cargar ID",
+		load_file_button = "Cargar Archivo",
+		build_button = "CONSTRUIR",
+		pause_button = "Pausa",
+		resume_button = "Reanudar",
+		stop_button = "Parar",
+		destroy_button = "Destruir",
+		status_idle = "Inactivo",
+		status_loading = "Cargando modelo...",
+		status_loaded = "Modelo Cargado: %s",
+		status_error_load = "Error: No se pudo cargar el modelo.",
+		status_error_no_parts = "El modelo no tiene partes para construir.",
+		status_error_no_player = "Raíz del jugador no encontrada.",
+		status_building = "Construyendo (%d/%d)",
+		status_paused = "Pausado",
+		status_stopped = "Construcción detenida.",
+		status_complete = "Construcción completa.",
+		status_destroyed = "Última construcción destruida.",
+		status_nothing_to_destroy = "Nada que destruir.",
+		language_setting = "Idioma",
+		build_delay_setting = "Retraso (s)",
+		rotation_setting = "Rotación (Eje Y)",
+		offset_z_setting = "Desplazamiento Z (Adelante)",
+		model_name_label = "Nombre:",
+		part_count_label = "Nº de Piezas:",
+		script_count_label = "Nº de Scripts:",
+		not_available = "N/D",
+		steal_button = "COPIAR CONSTRUCCIÓN ACTUAL",
+		stealer_status_idle = "Listo para copiar las piezas construibles del mapa.",
+		stealer_status_stealing = "Escaneando mapa... %d piezas encontradas.",
+		stealer_status_success = "¡Éxito! Guardado en: %s",
+		stealer_status_fail = "Fallo al copiar la construcción. Revisa la consola.",
+		stealer_status_notfound = "No se encontraron piezas en las carpetas de destino.",
+		status_loading_file = "Cargando desde archivo...",
+		status_error_fileread = "Error: No se pudo leer el archivo o está vacío.",
+		status_error_fileparse = "Error: Formato de archivo inválido.",
+		list_files_button = "Listar",
+		status_no_files_found = "No se encontraron archivos."
+	},
+	["Français (French)"] = {
+		title = "Constructeur Auto JJS",
+		gui_toggle_label = "GUI",
+		build_tab = "Construire",
+		options_tab = "Options",
+		info_tab = "Infos",
+		stealer_tab = "Voleur",
+		asset_id_placeholder = "ID d\'asset ou nom de fichier...",
+		load_id_button = "Charger ID",
+		load_file_button = "Charger Fichier",
+		build_button = "CONSTRUIRE",
+		pause_button = "Pause",
+		resume_button = "Reprendre",
+		stop_button = "Arrêter",
+		destroy_button = "Détruire",
+		status_idle = "Inactif",
+		status_loading = "Chargement du modèle...",
+		status_loaded = "Modèle chargé : %s",
+		status_error_load = "Erreur : Échec du chargement de l\'asset.",
+		status_error_no_parts = "Le modèle n\'a pas de pièces à construire.",
+		status_error_no_player = "Racine du joueur non trouvée.",
+		status_building = "Construction (%d/%d)",
+		status_paused = "En pause",
+		status_stopped = "Construction arrêtée.",
+		status_complete = "Construction terminée.",
+		status_destroyed = "Dernière construction détruite.",
+		status_nothing_to_destroy = "Rien à détruire.",
+		language_setting = "Langue",
+		build_delay_setting = "Délai de construction (s)",
+		rotation_setting = "Rotation (Axe Y)",
+		offset_z_setting = "Décalage Z (Avant)",
+		model_name_label = "Nom du modèle :",
+		part_count_label = "Nombre de pièces :",
+		script_count_label = "Nombre de scripts :",
+		not_available = "N/A",
+		steal_button = "VOLER LA CONSTRUCTION ACTUELLE",
+		stealer_status_idle = "Prêt à copier les pièces constructibles de la carte.",
+		stealer_status_stealing = "Analyse de la carte... %d pièces trouvées.",
+		stealer_status_success = "Succès ! Enregistré dans : %s",
+		stealer_status_fail = "Échec du vol de la construction. Voir la console pour les erreurs.",
+		stealer_status_notfound = "Aucune pièce trouvée dans les dossiers cibles.",
+		status_loading_file = "Chargement depuis un fichier...",
+		status_error_fileread = "Erreur : Impossible de lire le fichier ou fichier vide.",
+		status_error_fileparse = "Erreur : Format de fichier invalide (pas un JSON/TXT valide).",
+		list_files_button = "Lister",
+		status_no_files_found = "Aucun fichier trouvé."
+	},
+	["हिन्दी (Hindi)"] = {
+		title = "JJS ऑटो बिल्डर",
+		gui_toggle_label = "जीयूआई",
+		build_tab = "बनाएं",
+		options_tab = "विकल्प",
+		info_tab = "जानकारी",
+		stealer_tab = "चोर",
+		asset_id_placeholder = "एसेट आईडी या फ़ाइल नाम...",
+		load_id_button = "आईडी लोड करें",
+		load_file_button = "फ़ाइल लोड करें",
+		build_button = "बनाएं",
+		pause_button = "रोकें",
+		resume_button = "फिर से शुरू करें",
+		stop_button = "बंद करें",
+		destroy_button = "नष्ट करें",
+		status_idle = "निष्क्रिय",
+		status_loading = "मॉडल लोड हो रहा है...",
+		status_loaded = "मॉडल लोड हो गया: %s",
+		status_error_load = "त्रुटि: एसेट लोड करने में विफल।",
+		status_error_no_parts = "मॉडल में बनाने के लिए कोई हिस्से नहीं हैं।",
+		status_error_no_player = "खिलाड़ी रूट नहीं मिला।",
+		status_building = "निर्माण हो रहा है (%d/%d)",
+		status_paused = "रोका गया",
+		status_stopped = "निर्माण बंद हो गया।",
+		status_complete = "निर्माण पूरा हुआ।",
+		status_destroyed = "पिछला निर्माण नष्ट हो गया।",
+		status_nothing_to_destroy = "नष्ट करने के लिए कुछ भी नहीं है।",
+		language_setting = "भाषा",
+		build_delay_setting = "निर्माण में देरी (सेकंड)",
+		rotation_setting = "घूर्णन (Y-अक्ष)",
+		offset_z_setting = "ऑफसेट Z (आगे)",
+		model_name_label = "मॉडल का नाम:",
+		part_count_label = "भागों की संख्या:",
+		script_count_label = "स्क्रिप्ट की संख्या:",
+		not_available = "लागू नहीं",
+		steal_button = "वर्तमान निर्माण चुराएं",
+		stealer_status_idle = "नक्शे के निर्माण योग्य हिस्सों की प्रतिलिपि बनाने के लिए तैयार।",
+		stealer_status_stealing = "नक्शे को स्कैन किया जा रहा है... %d हिस्से मिले।",
+		stealer_status_success = "सफलता! इसमें सहेजा गया: %s",
+		stealer_status_fail = "निर्माण चुराने में विफल। त्रुटियों के लिए कंसोल देखें।",
+		stealer_status_notfound = "लक्ष्य फ़ोल्डरों में कोई हिस्से नहीं मिले।",
+		status_loading_file = "फ़ाइल से लोड हो रहा है...",
+		status_error_fileread = "त्रुटि: फ़ाइल को पढ़ा नहीं जा सका या फ़ाइल खाली है।",
+		status_error_fileparse = "त्रुटि: अमान्य फ़ाइल प्रारूप (मान्य JSON/TXT नहीं)।",
+		list_files_button = "सूची",
+		status_no_files_found = "कोई फ़ाइल नहीं मिली।"
+	},
+	["Italiano (Italian)"] = {
+		title = "Costruttore Automatico JJS",
+		gui_toggle_label = "GUI",
+		build_tab = "Costruisci",
+		options_tab = "Opzioni",
+		info_tab = "Info",
+		stealer_tab = "Ruba",
+		asset_id_placeholder = "ID Asset o Nome File...",
+		load_id_button = "Carica ID",
+		load_file_button = "Carica File",
+		build_button = "COSTRUISCI",
+		pause_button = "Pausa",
+		resume_button = "Riprendi",
+		stop_button = "Ferma",
+		destroy_button = "Distruggi",
+		status_idle = "Inattivo",
+		status_loading = "Caricamento modello...",
+		status_loaded = "Modello Caricato: %s",
+		status_error_load = "Errore: Impossibile caricare l\'asset.",
+		status_error_no_parts = "Il modello non ha parti da costruire.",
+		status_error_no_player = "Radice del giocatore non trovata.",
+		status_building = "Costruzione (%d/%d)",
+		status_paused = "In pausa",
+		status_stopped = "Costruzione fermata.",
+		status_complete = "Costruzione completata.",
+		status_destroyed = "Ultima costruzione distrutta.",
+		status_nothing_to_destroy = "Niente da distruggere.",
+		language_setting = "Lingua",
+		build_delay_setting = "Ritardo Costruzione (s)",
+		rotation_setting = "Rotazione (Asse Y)",
+		offset_z_setting = "Offset Z (Avanti)",
+		model_name_label = "Nome Modello:",
+		part_count_label = "Numero Parti:",
+		script_count_label = "Numero Script:",
+		not_available = "N/D",
+		steal_button = "RUBA COSTRUZIONE ATTUALE",
+		stealer_status_idle = "Pronto a copiare le parti costruibili della mappa.",
+		stealer_status_stealing = "Scansione mappa... Trovate %d parti.",
+		stealer_status_success = "Successo! Salvato in: %s",
+		stealer_status_fail = "Impossibile rubare la costruzione. Controlla la console per errori.",
+		stealer_status_notfound = "Nessuna parte trovata nelle cartelle di destinazione.",
+		status_loading_file = "Caricamento da file...",
+		status_error_fileread = "Errore: Impossibile leggere il file o il file è vuoto.",
+		status_error_fileparse = "Errore: Formato file non valido (non è un JSON/TXT valido).",
+		list_files_button = "Elenca",
+		status_no_files_found = "Nessun file trovato."
+	},
+	["日本語 (Japanese)"] = {
+		title = "JJSオートビルダー",
+		gui_toggle_label = "GUI",
+		build_tab = "ビルド",
+		options_tab = "オプション",
+		info_tab = "情報",
+		stealer_tab = "スティーラー",
+		asset_id_placeholder = "アセットIDまたはファイル名...",
+		load_id_button = "IDをロード",
+		load_file_button = "ファイルをロード",
+		build_button = "ビルド",
+		pause_button = "一時停止",
+		resume_button = "再開",
+		stop_button = "停止",
+		destroy_button = "破壊",
+		status_idle = "アイドル",
+		status_loading = "モデルを読み込み中...",
+		status_loaded = "モデルが読み込まれました: %s",
+		status_error_load = "エラー: アセットの読み込みに失敗しました。",
+		status_error_no_parts = "モデルにはビルドするパーツがありません。",
+		status_error_no_player = "プレイヤーのルートが見つかりません。",
+		status_building = "ビルド中 (%d/%d)",
+		status_paused = "一時停止中",
+		status_stopped = "ビルドが停止しました。",
+		status_complete = "ビルドが完了しました。",
+		status_destroyed = "最後のビルドが破壊されました。",
+		status_nothing_to_destroy = "破壊するものがありません。",
+		language_setting = "言語",
+		build_delay_setting = "ビルド遅延 (秒)",
+		rotation_setting = "回転 (Y軸)",
+		offset_z_setting = "オフセット Z (前方)",
+		model_name_label = "モデル名:",
+		part_count_label = "パーツ数:",
+		script_count_label = "スクリプト数:",
+		not_available = "N/A",
+		steal_button = "現在のビルドを盗む",
+		stealer_status_idle = "マップの建築可能なパーツをコピーする準備ができました。",
+		stealer_status_stealing = "マップをスキャン中... %d個のパーツが見つかりました。",
+		stealer_status_success = "成功！保存先: %s",
+		stealer_status_fail = "ビルドの盗用に失敗しました。エラーはコンソールを確認してください。",
+		stealer_status_notfound = "ターゲットフォルダにパーツが見つかりませんでした。",
+		status_loading_file = "ファイルから読み込み中...",
+		status_error_fileread = "エラー: ファイルが読み取れないか、ファイルが空です。",
+		status_error_fileparse = "エラー: 無効なファイル形式 (有効なJSON/TXTではありません)。",
+		list_files_button = "リスト",
+		status_no_files_found = "ファイルが見つかりません。"
+	},
+	["한국어 (Korean)"] = {
+		title = "JJS 자동 빌더",
+		gui_toggle_label = "GUI",
+		build_tab = "빌드",
+		options_tab = "옵션",
+		info_tab = "정보",
+		stealer_tab = "스틸러",
+		asset_id_placeholder = "에셋 ID 또는 파일 이름...",
+		load_id_button = "ID 로드",
+		load_file_button = "파일 로드",
+		build_button = "빌드",
+		pause_button = "일시중지",
+		resume_button = "계속",
+		stop_button = "중지",
+		destroy_button = "파괴",
+		status_idle = "대기 중",
+		status_loading = "모델 로드 중...",
+		status_loaded = "모델 로드됨: %s",
+		status_error_load = "오류: 에셋을 로드하지 못했습니다.",
+		status_error_no_parts = "모델에 빌드할 부품이 없습니다。",
+		status_error_no_player = "플레이어 루트를 찾을 수 없습니다。",
+		status_building = "빌드 중 (%d/%d)",
+		status_paused = "일시중지됨",
+		status_stopped = "빌드가 중지되었습니다。",
+		status_complete = "빌드 완료.",
+		status_destroyed = "마지막 빌드가 파괴되었습니다。",
+		status_nothing_to_destroy = "파괴할 것이 없습니다。",
+		language_setting = "언어",
+		build_delay_setting = "빌드 지연 (초)",
+		rotation_setting = "회전 (Y축)",
+		offset_z_setting = "오프셋 Z (앞으로)",
+		model_name_label = "모델 이름:",
+		part_count_label = "부품 수:",
+		script_count_label = "스크립트 수:",
+		not_available = "해당 없음",
+		steal_button = "현재 빌드 훔치기",
+		stealer_status_idle = "맵의 건설 가능한 부품을 복사할 준비가 되었습니다。",
+		stealer_status_stealing = "맵 스캔 중... %d개의 부품을 찾았습니다。",
+		stealer_status_success = "성공! 저장 위치: %s",
+		stealer_status_fail = "빌드 훔치기 실패. 오류는 콘솔을 확인하세요。",
+		stealer_status_notfound = "대상 폴더에서 부품을 찾을 수 없습니다。",
+		status_loading_file = "파일에서 로드 중...",
+		status_error_fileread = "오류: 파일을 읽을 수 없거나 파일이 비어 있습니다。",
+		status_error_fileparse = "오류: 잘못된 파일 형식 (유효한 JSON/TXT가 아님).",
+		list_files_button = "목록",
+		status_no_files_found = "파일을 찾을 수 없습니다。"
+	},
+	["Nederlands (Dutch)"] = {
+		title = "JJS Auto Bouwer",
+		gui_toggle_label = "GUI",
+		build_tab = "Bouwen",
+		options_tab = "Opties",
+		info_tab = "Info",
+		stealer_tab = "Steler",
+		asset_id_placeholder = "Asset ID of Bestandsnaam...",
+		load_id_button = "Laad ID",
+		load_file_button = "Laad Bestand",
+		build_button = "BOUWEN",
+		pause_button = "Pauze",
+		resume_button = "Hervatten",
+		stop_button = "Stop",
+		destroy_button = "Vernietig",
+		status_idle = "Inactief",
+		status_loading = "Model laden...",
+		status_loaded = "Model Geladen: %s",
+		status_error_load = "Fout: Kon asset niet laden.",
+		status_error_no_parts = "Model heeft geen onderdelen om te bouwen.",
+		status_error_no_player = "Speler root niet gevonden.",
+		status_building = "Aan het bouwen (%d/%d)",
+		status_paused = "Gepauzeerd",
+		status_stopped = "Bouw gestopt.",
+		status_complete = "Bouw voltooid.",
+		status_destroyed = "Laatste bouw vernietigd.",
+		status_nothing_to_destroy = "Niets te vernietigen.",
+		language_setting = "Taal",
+		build_delay_setting = "Bouwvertraging (s)",
+		rotation_setting = "Rotatie (Y-as)",
+		offset_z_setting = "Offset Z (Vooruit)",
+		model_name_label = "Modelnaam:",
+		part_count_label = "Aantal onderdelen:",
+		script_count_label = "Aantal scripts:",
+		not_available = "N/B",
+		steal_button = "STEEL HUIDIGE BOUW",
+		stealer_status_idle = "Klaar om de bouwbare delen van de kaart te kopiëren.",
+		stealer_status_stealing = "Kaart scannen... %d onderdelen gevonden.",
+		stealer_status_success = "Succes! Opgeslagen in: %s",
+		stealer_status_fail = "Kon bouw niet stelen. Zie console voor fouten.",
+		stealer_status_notfound = "Geen onderdelen gevonden in de doelmappen.",
+		status_loading_file = "Laden vanuit bestand...",
+		status_error_fileread = "Fout: Kon bestand niet lezen of bestand is leeg.",
+		status_error_fileparse = "Fout: Ongeldig bestandsformaat (geen geldige JSON/TXT).",
+		list_files_button = "Lijst",
+		status_no_files_found = "Geen bestanden gevonden."
+	},
+	["Polski (Polish)"] = {
+		title = "JJS Auto Budowniczy",
+		gui_toggle_label = "GUI",
+		build_tab = "Buduj",
+		options_tab = "Opcje",
+		info_tab = "Info",
+		stealer_tab = "Kradzież",
+		asset_id_placeholder = "ID zasobu lub nazwa pliku...",
+		load_id_button = "Wczytaj ID",
+		load_file_button = "Wczytaj plik",
+		build_button = "BUDUJ",
+		pause_button = "Pauza",
+		resume_button = "Wznów",
+		stop_button = "Stop",
+		destroy_button = "Zniszcz",
+		status_idle = "Bezczynny",
+		status_loading = "Ładowanie modelu...",
+		status_loaded = "Model załadowany: %s",
+		status_error_load = "Błąd: Nie udało się załadować zasobu.",
+		status_error_no_parts = "Model nie ma części do zbudowania.",
+		status_error_no_player = "Nie znaleziono roota gracza.",
+		status_building = "Budowanie (%d/%d)",
+		status_paused = "Wstrzymano",
+		status_stopped = "Budowanie zatrzymane.",
+		status_complete = "Budowanie ukończone.",
+		status_destroyed = "Ostatnia budowla zniszczona.",
+		status_nothing_to_destroy = "Nic do zniszczenia.",
+		language_setting = "Język",
+		build_delay_setting = "Opóźnienie budowy (s)",
+		rotation_setting = "Obrót (oś Y)",
+		offset_z_setting = "Przesunięcie Z (do przodu)",
+		model_name_label = "Nazwa modelu:",
+		part_count_label = "Liczba części:",
+		script_count_label = "Liczba skryptów:",
+		not_available = "N/D",
+		steal_button = "UKRADNIJ OBECNĄ BUDOWĘ",
+		stealer_status_idle = "Gotowy do skopiowania części mapy, które można zbudować.",
+		stealer_status_stealing = "Skanowanie mapy... Znaleziono %d części.",
+		stealer_status_success = "Sukces! Zapisano w: %s",
+		stealer_status_fail = "Nie udało się ukraść budowli. Zobacz konsolę w poszukiwaniu błędów.",
+		stealer_status_notfound = "Nie znaleziono żadnych części w folderach docelowych.",
+		status_loading_file = "Ładowanie z pliku...",
+		status_error_fileread = "Błąd: Nie można odczytać pliku lub plik jest pusty.",
+		status_error_fileparse = "Błąd: Nieprawidłowy format pliku (nie jest to prawidłowy JSON/TXT).",
+		list_files_button = "Lista",
+		status_no_files_found = "Nie znaleziono plików."
+	},
+	["Português (Portuguese)"] = {
+		title = "Construtor Automático JJS",
+		gui_toggle_label = "GUI",
+		build_tab = "Construir",
+		options_tab = "Opções",
+		info_tab = "Info",
+		stealer_tab = "Ladrão",
+		asset_id_placeholder = "ID do Recurso ou Nome do Arquivo...",
+		load_id_button = "Carregar ID",
+		load_file_button = "Carregar Arquivo",
+		build_button = "CONSTRUIR",
+		pause_button = "Pausar",
+		resume_button = "Retomar",
+		stop_button = "Parar",
+		destroy_button = "Destruir",
+		status_idle = "Ocioso",
+		status_loading = "Carregando modelo...",
+		status_loaded = "Modelo Carregado: %s",
+		status_error_load = "Erro: Falha ao carregar o recurso.",
+		status_error_no_parts = "O modelo não tem peças para construir.",
+		status_error_no_player = "Raiz do jogador não encontrada.",
+		status_building = "Construindo (%d/%d)",
+		status_paused = "Pausado",
+		status_stopped = "Construção parada.",
+		status_complete = "Construção completa.",
+		status_destroyed = "Última construção destruída.",
+		status_nothing_to_destroy = "Nada para destruir.",
+		language_setting = "Idioma",
+		build_delay_setting = "Atraso na Construção (s)",
+		rotation_setting = "Rotação (Eixo Y)",
+		offset_z_setting = "Deslocamento Z (Frente)",
+		model_name_label = "Nome do Modelo:",
+		part_count_label = "Contagem de Peças:",
+		script_count_label = "Contagem de Scripts:",
+		not_available = "N/D",
+		steal_button = "ROUBAR CONSTRUÇÃO ATUAL",
+		stealer_status_idle = "Pronto para copiar as partes construíveis do mapa.",
+		stealer_status_stealing = "Escaneando mapa... %d peças encontradas.",
+		stealer_status_success = "Sucesso! Salvo em: %s",
+		stealer_status_fail = "Falha ao roubar construção. Veja o console para erros.",
+		stealer_status_notfound = "Não foi possível encontrar nenhuma peça nas pastas de destino.",
+		status_loading_file = "Carregando do arquivo...",
+		status_error_fileread = "Erro: Não foi possível ler o arquivo ou o arquivo está vazio.",
+		status_error_fileparse = "Erro: Formato de arquivo inválido (não é um JSON/TXT válido).",
+		list_files_button = "Listar",
+		status_no_files_found = "Nenhum arquivo encontrado."
+	},
+	["Русский (Russian)"] = {
+		title = "Авто-строитель JJS",
+		gui_toggle_label = "GUI",
+		build_tab = "Строить",
+		options_tab = "Опции",
+		info_tab = "Инфо",
+		stealer_tab = "Вор",
+		asset_id_placeholder = "ID ассета или имя файла...",
+		load_id_button = "Загрузить ID",
+		load_file_button = "Загрузить файл",
+		build_button = "СТРОИТЬ",
+		pause_button = "Пауза",
+		resume_button = "Продолжить",
+		stop_button = "Стоп",
+		destroy_button = "Уничтожить",
+		status_idle = "Ожидание",
+		status_loading = "Загрузка модели...",
+		status_loaded = "Модель загружена: %s",
+		status_error_load = "Ошибка: не удалось загрузить ассет.",
+		status_error_no_parts = "В модели нет деталей для постройки.",
+		status_error_no_player = "Корень игрока не найден.",
+		status_building = "Строительство (%d/%d)",
+		status_paused = "На паузе",
+		status_stopped = "Строительство остановлено.",
+		status_complete = "Строительство завершено.",
+		status_destroyed = "Последнее строение уничтожено.",
+		status_nothing_to_destroy = "Нечего уничтожать.",
+		language_setting = "Язык",
+		build_delay_setting = "Задержка строительства (с)",
+		rotation_setting = "Вращение (ось Y)",
+		offset_z_setting = "Смещение Z (вперед)",
+		model_name_label = "Имя модели:",
+		part_count_label = "Кол-во деталей:",
+		script_count_label = "Кол-во скриптов:",
+		not_available = "Н/Д",
+		steal_button = "УКРАСТЬ ТЕКУЩУЮ ПОСТРОЙКУ",
+		stealer_status_idle = "Готов скопировать строительные части карты.",
+		stealer_status_stealing = "Сканирование карты... Найдено %d деталей.",
+		stealer_status_success = "Успешно! Сохранено в: %s",
+		stealer_status_fail = "Не удалось украсть постройку. Смотрите консоль для ошибок.",
+		stealer_status_notfound = "Не удалось найти детали в целевых папках.",
+		status_loading_file = "Загрузка из файла...",
+		status_error_fileread = "Ошибка: не удалось прочитать файл или файл пуст.",
+		status_error_fileparse = "Ошибка: неверный формат файла (не является допустимым JSON/TXT).",
+		list_files_button = "Список",
+		status_no_files_found = "Файлы не найдены."
+	}
+}
+local t2 = {
+	"English",
+	"Tiếng Việt (Vietnamese)",
+	"العربية (Arabic)",
+	"中文 (Chinese)",
+	"Deutsch (German)",
+	"Español (Spanish)",
+	"Français (French)",
+	"हिन्दी (Hindi)",
+	"Italiano (Italian)",
+	"日本語 (Japanese)",
+	"한국어 (Korean)",
+	"Nederlands (Dutch)",
+	"Polski (Polish)",
+	"Português (Portuguese)",
+	"Русский (Russian)"
+}
+
+robloxCore.Settings = {
+	BuildDelay = 0.05,
+	BuildRotation = 0,
+	BuildOffset = Vector3.new(0, 0, -25)
+}
+robloxCore.State = {
+	isBuilding = false,
+	isPaused = false,
+	stopRequested = false,
+	currentSourceModel = nil,
+	builtParts = {},
+	guiVisible = true,
+	currentLanguage = "English"
+}
+robloxCore.Connections = {}
+robloxCore.GUIElementsToTranslate = {}
+
+local BuildEvent = nil
+local Buildable = nil
+
+pcall(function()
+	BuildEvent = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("BuildEvent")
+	Buildable = workspace:WaitForChild("Map"):WaitForChild("Destructible"):WaitForChild("Buildable")
+end)
+
+local function v13()
+	local Character = Players.LocalPlayer.Character or Players.LocalPlayer.CharacterAdded:Wait()
+
+	if not Character then
+		return Character
+	end
+
+	Character = Character:FindFirstChild("HumanoidRootPart")
+
+	return Character
+end
+
+function robloxCore.GetText(p1, p2, ...)
+	local v15 = t1[p1.State.currentLanguage] and t1[p1.State.currentLanguage][p2] or (t1.English[p2] or "Translation_Error")
+
+	if select("#", ...) <= 0 then
+		return v15
+	end
+
+	v15 = string.format(v15, ...) or v15
+
+	return v15
+end
+function robloxCore.waitForNewPart(_, p3)
+	local v16 = p3 or 2
+	local u17 = nil
+	local connection = Buildable.DescendantAdded:Connect(function(descendant)
+		if not (descendant:IsA("BasePart") and not table.find(robloxCore.State.builtParts, descendant)) then
+			return
+		end
+
+		u17 = descendant
+	end)
+	local now = tick()
+
+	while not u17 and tick() - now < v16 do
+		RunService.Heartbeat:Wait()
+	end
+
+	connection:Disconnect()
+
+	return u17
+end
+function robloxCore.LoadAsset(p4, p5)
+	if p4.State.isBuilding then
+		return
+	end
+
+	if p4.State.currentSourceModel then
+		p4.State.currentSourceModel:Destroy()
+	end
+
+	p4.State.currentSourceModel = nil
+	p4.GUI.InfoLabel.Text = p4:GetText("status_loading")
+
+	local ok, result = pcall(game.GetObjects, game, "rbxassetid://" .. p5)
+
+	if ok and (result and #result > 0) then
+		local v22 = result[1]
+		local Model
+
+		if v22:IsA("Model") then
+			Model = v22
+		else
+			Model = Instance.new("Model")
+			Model.Name = v22.Name
+			v22.Parent = Model
+		end
+
+		for _, descendant in ipairs(Model:GetDescendants()) do
+			if not (descendant:IsA("BasePart") or (descendant:IsA("Model") or descendant:IsA("Folder"))) then
+				pcall(function()
+					descendant:Destroy()
+				end)
+			end
+		end
+
+		Model.Parent = CoreGui
+		p4.State.currentSourceModel = Model
+		p4.GUI.InfoLabel.Text = p4:GetText("status_loaded", Model.Name:sub(1, 20))
+		p4:UpdateInfoTab()
+	else
+		p4.GUI.InfoLabel.Text = p4:GetText("status_error_load")
+	end
+
+	p4:UpdateGUIState()
+end
+function robloxCore.LoadFromFile(p6, p7)
+	if p6.State.isBuilding or not readfile then
+		return
+	end
+
+	p6.GUI.InfoLabel.Text = p6:GetText("status_loading_file")
+
+	local v26
+
+	if p7:match("%.json$") or p7:match("%.txt$") then
+		v26 = p7
+	else
+		v26 = p7 .. ".txt"
+	end
+
+	local ok, result = pcall(readfile, v26)
+
+	if not (ok and (result and result ~= "")) then
+		p6.GUI.InfoLabel.Text = p6:GetText("status_error_fileread")
+
+		return
+	end
+
+	local ok2, result2 = pcall(HttpService.JSONDecode, HttpService, result)
+
+	if not (ok2 and typeof(result2) == "table") then
+		p6.GUI.InfoLabel.Text = p6:GetText("status_error_fileparse")
+
+		return
+	end
+
+	local v31, instance
+
+	if not p6.State.currentSourceModel then
+		v43 = Instance.new("Model")
+		v43.Name = p7:gsub("%.txt$", ""):gsub("%.json$", "")
+		v44, v45, v46 = ipairs(result2.Parts or {})
+
+		while true do
+			v46, v31 = v44(v45, v46)
+
+			if v46 == nil then
+				break
+			end
+
+			instance = Instance.new(v31.ClassName)
+			instance.Size = Vector3.new(unpack(v31.Size))
+			instance.Color = Color3.new(unpack(v31.Color))
+			instance.Material = Enum.Material[v31.Material]
+			instance.Transparency = v31.Transparency
+			instance.CFrame = CFrame.new(unpack(v31.CFrame))
+			instance.Anchored = true
+			instance.Parent = v43
+		end
+
+		v43.PrimaryPart = v43:FindFirstChildOfClass("BasePart")
+		v43.Parent = CoreGui
+		p6.State.currentSourceModel = v43
+		p6.GUI.InfoLabel.Text = p6:GetText("status_loaded", v43.Name:sub(1, 20))
+		p6:UpdateInfoTab()
+		p6:UpdateGUIState()
+
+		return
+	end
+
+	p6.State.currentSourceModel:Destroy()
+
+	local Model = Instance.new("Model")
+
+	Model.Name = p7:gsub("%.txt$", ""):gsub("%.json$", "")
+
+	local v34, v35, v36 = ipairs(result2.Parts or {})
+
+	while true do
+		v36, v31 = v34(v35, v36)
+
+		if v36 == nil then
+			break
+		end
+
+		instance = Instance.new(v31.ClassName)
+		instance.Size = Vector3.new(unpack(v31.Size))
+		instance.Color = Color3.new(unpack(v31.Color))
+		instance.Material = Enum.Material[v31.Material]
+		instance.Transparency = v31.Transparency
+		instance.CFrame = CFrame.new(unpack(v31.CFrame))
+		instance.Anchored = true
+		instance.Parent = Model
+	end
+
+	Model.PrimaryPart = Model:FindFirstChildOfClass("BasePart")
+	Model.Parent = CoreGui
+	p6.State.currentSourceModel = Model
+	p6.GUI.InfoLabel.Text = p6:GetText("status_loaded", Model.Name:sub(1, 20))
+	p6:UpdateInfoTab()
+	p6:UpdateGUIState()
+end
+function robloxCore.StealBuild(p8)
+	if writefile then
+		local HttpService2 = game:GetService("HttpService")
+		local StealerStatusLabel = p8.GUI.StealerStatusLabel
+
+		StealerStatusLabel.Text = p8:GetText("stealer_status_stealing", 0)
+
+		local t3 = { workspace.Map:FindFirstChild("Destructible", true), workspace.Map:FindFirstChild("Core", true) }
+		local v40, v41, v42 = ipairs(t3)
+		local t4 = {}
+		local n1 = 0
+		local t5 = {
+			Parts = {}
+		}
+
+		while true do
+			local v47
+
+			v42, v47 = v40(v41, v42)
+
+			if v42 == nil then
+				break
+			end
+
+			if v47 and v47:FindFirstChild("Buildable") then
+				for _, descendant in ipairs(v47.Buildable:GetDescendants()) do
+					if descendant:IsA("BasePart") then
+						table.insert(t4, descendant)
+					end
+				end
+			end
+		end
+
+		if #t4 ~= 0 then
+			local CFrame_ = t4[1].CFrame
+
+			for _, v in ipairs(t4) do
+				n1 = n1 + 1
+				StealerStatusLabel.Text = p8:GetText("stealer_status_stealing", n1)
+
+				local t6 = { CFrame_:ToObjectSpace(v.CFrame):GetComponents() }
+				local t7 = { v.Color.R, v.Color.G, v.Color.B }
+				local t8 = { v.Size.X, v.Size.Y, v.Size.Z }
+
+				table.insert(t5.Parts, {
+					ClassName = v.ClassName,
+					CFrame = t6,
+					Size = t8,
+					Color = t7,
+					Material = v.Material.Name,
+					Transparency = v.Transparency
+				})
+
+				if n1 % 20 == 0 then
+					task.wait()
+				end
+			end
+
+			local ok, result = pcall(HttpService2.JSONEncode, HttpService2, t5)
+
+			if ok then
+				local v57 = ("BuildFile_%s_%s.txt"):format(os.date("%Y_%m_%d_%H%M%S"), ((HttpService2:GenerateGUID(true) or tostring(os.time())):gsub("-", ""):sub(1, 8)))
+				local ok2, result2 = pcall(writefile, v57, result)
+
+				if ok2 then
+					StealerStatusLabel.Text = p8:GetText("stealer_status_success", v57)
+				else
+					StealerStatusLabel.Text = p8:GetText("stealer_status_fail")
+					warn("[RBXCORE Stealer] WriteFile failed:", result2)
+				end
+
+				return
+			else
+				StealerStatusLabel.Text = p8:GetText("stealer_status_fail")
+				warn("[RBXCORE Stealer] JSON Encoding failed:", result)
+
+				return
+			end
+		else
+			StealerStatusLabel.Text = p8:GetText("stealer_status_notfound")
+
+			return
+		end
+	else
+		p8.GUI.StealerStatusLabel.Text = "writefile is not supported"
+	end
+end
+function robloxCore.DestroyLastBuild(p9)
+	if #p9.State.builtParts ~= 0 then
+		BuildEvent:FireServer("Delete", p9.State.builtParts)
+		table.clear(p9.State.builtParts)
+		p9.GUI.InfoLabel.Text = p9:GetText("status_destroyed")
+	else
+		p9.GUI.InfoLabel.Text = p9:GetText("status_nothing_to_destroy")
+	end
+end
+function robloxCore.BuildModel(p10)
+	if p10.State.isBuilding or not (p10.State.currentSourceModel and BuildEvent) then
+		return
+	end
+
+	local State = p10.State
+
+	p10.State.stopRequested = false
+	State.isBuilding = true
+	p10:UpdateGUIState()
+
+	local v61 = v13()
+	local v62, v63, v64 = ipairs(p10.State.currentSourceModel:GetDescendants())
+	local t9 = {}
+
+	while true do
+		local v66
+
+		v64, v66 = v62(v63, v64)
+
+		if v64 == nil then
+			break
+		end
+
+		if v66:IsA("BasePart") then
+			table.insert(t9, v66)
+		end
+	end
+
+	local v67 = #t9
+
+	if not (v61 and v67 ~= 0) then
+		p10.State.isBuilding = false
+		p10:UpdateGUIState()
+		p10.GUI.InfoLabel.Text = v67 == 0 and p10:GetText("status_error_no_parts") or p10:GetText("status_error_no_player")
+
+		return
+	end
+
+	local cFrame = CFrame.Angles(0, math.rad(p10.Settings.BuildRotation), 0)
+	local cFrame2 = CFrame.new(p10.Settings.BuildOffset)
+	local v70 = v61.CFrame * cFrame * cFrame2
+
+	if not p10.State.currentSourceModel.PrimaryPart then
+		p10.State.currentSourceModel.PrimaryPart = p10.State.currentSourceModel:FindFirstChildOfClass("BasePart")
+	end
+
+	local pivot = p10.State.currentSourceModel:GetPivot()
+
+	if not pivot then
+		p10.State.isBuilding = false
+		p10:UpdateGUIState()
+		warn("Build failed: Model has no valid pivot/primary part.")
+
+		return
+	end
+
+	table.clear(p10.State.builtParts)
+
+	local v72, v73, v74 = ipairs(t9)
+
+	while true do
+		local v75
+
+		v74, v75 = v72(v73, v74)
+
+		if v74 == nil or p10.State.stopRequested then
+			break
+		end
+
+		local v76 = v74
+
+		while p10.State.isPaused do
+			p10.GUI.StatusLabel.Text = p10:GetText("status_paused")
+			task.wait(0.1)
+
+			if p10.State.stopRequested then
+				break
+			end
+		end
+
+		if p10.State.stopRequested then
+			break
+		end
+
+		p10.GUI.StatusLabel.Text = p10:GetText("status_building", v76, v67)
+		p10.GUI.ProgressBar.Size = UDim2.fromScale(v76 / v67, 1)
+
+		local v77 = v70 * pivot:ToObjectSpace(v75.CFrame)
+
+		BuildEvent:FireServer("Create", v75:IsA("WedgePart") and "Wedge" or (v75:IsA("TrussPart") and "Truss" or "Part"), v77.Position)
+
+		local v78 = p10:waitForNewPart(2)
+
+		if v78 then
+			BuildEvent:FireServer("Move", {
+				{ v78, v77, v75.Size }
+			})
+			BuildEvent:FireServer("Color", { v78 }, v75.Color)
+			BuildEvent:FireServer("Material", { v78 }, v75.Material.Name)
+			BuildEvent:FireServer("Transparency", { v78 }, tostring(v75.Transparency))
+			table.insert(p10.State.builtParts, v78)
+		end
+
+		if p10.Settings.BuildDelay > 0 then
+			task.wait(p10.Settings.BuildDelay)
+		end
+	end
+
+	local text = p10.State.stopRequested and p10:GetText("status_stopped") or p10:GetText("status_complete")
+
+	if text ~= p10:GetText("status_complete") or not p10.State.currentSourceModel then
+		p10.GUI.InfoLabel.Text = text
+		p10.GUI.StatusLabel.Text = p10:GetText("status_idle")
+		v97 = p10.State
+		p10.State.isPaused = false
+		v97.isBuilding = false
+		p10.GUI.ProgressBar.Size = UDim2.fromScale(0, 1)
+		p10:UpdateInfoTab()
+		p10:UpdateGUIState()
+
+		return
+	end
+
+	p10.State.currentSourceModel:Destroy()
+	p10.State.currentSourceModel = nil
+	p10.GUI.InfoLabel.Text = text
+	p10.GUI.StatusLabel.Text = p10:GetText("status_idle")
+
+	local State2 = p10.State
+
+	p10.State.isPaused = false
+	State2.isBuilding = false
+	p10.GUI.ProgressBar.Size = UDim2.fromScale(0, 1)
+	p10:UpdateInfoTab()
+	p10:UpdateGUIState()
+end
+
+local t10 = {
+	Create = function(_, p11, p12)
+		local instance = Instance.new(p11)
+
+		for k, v in pairs(p12 or {}) do
+			instance[k] = v
+		end
+
+		return instance
+	end,
+	RegisterTranslatable = function(_, p13, p14, p15)
+		robloxCore.GUIElementsToTranslate[p13] = {
+			key = p14,
+			isPlaceholder = p15
+		}
+	end,
+	MakeDraggable = function(_, p16)
+		local u85 = false
+		local u86 = nil
+		local Position = nil
+
+		table.insert(robloxCore.Connections, p16.InputBegan:Connect(function(input)
+			if not (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+				return
+			end
+
+			local Position2 = input.Position
+
+			Position = p16.Parent.Position
+			u86 = Position2
+			u85 = true
+
+			local connection = nil
+			local connection2 = UserInputService.InputChanged:Connect(function(input2)
+				if not (u85 and (input2.UserInputType == Enum.UserInputType.MouseMovement or input2.UserInputType == Enum.UserInputType.Touch)) then
+					return
+				end
+
+				local v91 = input2.Position - u86
+
+				p16.Parent.Position = UDim2.new(Position.X.Scale, Position.X.Offset + v91.X, Position.Y.Scale, Position.Y.Offset + v91.Y)
+			end)
+
+			connection = input.Changed:Connect(function()
+				if input.UserInputState ~= Enum.UserInputState.End then
+					return
+				end
+
+				u85 = false
+				connection2:Disconnect()
+				connection:Disconnect()
+			end)
+			table.insert(robloxCore.Connections, connection2)
+			table.insert(robloxCore.Connections, connection)
+		end))
+	end,
+	CreateSlider = function(p17, p18, p19, p20, p21, p22, p23, p24)
+		local tween = p17:Create("Frame", {
+			Parent = p18,
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, 55)
+		})
+
+		p17:RegisterTranslatable(p17:Create("TextLabel", {
+			Parent = tween,
+			Size = UDim2.new(1, 0, 0, 20),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.SourceSans,
+			TextColor3 = Color3.fromRGB(200, 200, 200),
+			TextSize = 14,
+			TextXAlignment = Enum.TextXAlignment.Left
+		}), p19)
+
+		local tween2 = p17:Create("TextBox", {
+			Parent = tween,
+			Size = UDim2.new(0.5, -10, 0, 20),
+			Position = UDim2.fromScale(0.5, 0),
+			BackgroundColor3 = Color3.fromRGB(30, 30, 30),
+			Font = Enum.Font.SourceSansBold,
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextSize = 14,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			ClearTextOnFocus = false
+		})
+
+		p17:Create("UICorner", {
+			Parent = tween2,
+			CornerRadius = UDim.new(0, 4)
+		})
+
+		local tween3 = p17:Create("Frame", {
+			Parent = tween,
+			Size = UDim2.new(1, 0, 0, 8),
+			Position = UDim2.new(0, 0, 0, 25),
+			BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+		})
+
+		p17:Create("UICorner", {
+			Parent = tween3,
+			CornerRadius = UDim.new(1, 0)
+		})
+
+		local tween4 = p17:Create("Frame", {
+			Parent = tween3,
+			BackgroundColor3 = Color3.fromRGB(0, 120, 255),
+			BorderSizePixel = 0
+		})
+
+		p17:Create("UICorner", {
+			Parent = tween4,
+			CornerRadius = UDim.new(1, 0)
+		})
+
+		local tween5 = p17:Create("Frame", {
+			Parent = tween3,
+			Size = UDim2.new(0, 16, 0, 16),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(0, 0.5),
+			BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+			ZIndex = 2
+		})
+
+		p17:Create("UICorner", {
+			Parent = tween5,
+			CornerRadius = UDim.new(1, 0)
+		})
+
+		local u97 = p22
+		local u98 = false
+
+		local function v99(p25, p26)
+			u97 = math.clamp(p25, p20, p21)
+
+			if p23 then
+				u97 = math.round(u97)
+			end
+
+			local v100 = (u97 - p20) / (p21 - p20)
+			local v101 = tween4
+			local v102 = tween5
+			local uDim2 = UDim2.fromScale(v100, 1)
+
+			v102.Position = UDim2.fromScale(v100, 0.5)
+			v101.Size = uDim2
+
+			if p26 then
+				p24(u97)
+
+				return
+			end
+
+			tween2.Text = p23 and tostring(u97) or string.format("%.2f", u97)
+			p24(u97)
+		end
+
+		v99(p22)
+		table.insert(robloxCore.Connections, tween2.FocusLost:Connect(function(enterPressed)
+			if not enterPressed then
+				return
+			end
+
+			local v104 = tonumber(tween2.Text)
+
+			if v104 then
+				v99(v104, true)
+			else
+				tween2.Text = tostring(u97)
+			end
+		end))
+		table.insert(robloxCore.Connections, tween5.InputBegan:Connect(function(input)
+			if not (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+				return
+			end
+
+			u98 = true
+		end))
+		table.insert(robloxCore.Connections, UserInputService.InputEnded:Connect(function(input)
+			if not (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+				return
+			end
+
+			u98 = false
+		end))
+		table.insert(robloxCore.Connections, UserInputService.InputChanged:Connect(function(input)
+			if not (u98 and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch)) then
+				return
+			end
+
+			local v105 = math.clamp((input.Position.X - tween3.AbsolutePosition.X) / tween3.AbsoluteSize.X, 0, 1)
+
+			v99(p20 + (p21 - p20) * v105)
+		end))
+	end
+}
+
+function robloxCore.CreateGUI(p27)
+	p27.GUI = {}
+
+	local GUI = p27.GUI
+	local v107 = t10
+
+	GUI.ScreenGui = v107:Create("ScreenGui", {
+		Name = "RobloxCore",
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Parent = CoreGui
+	})
+	GUI.MainFrame = v107:Create("Frame", {
+		Parent = GUI.ScreenGui,
+		Size = UDim2.new(0, 300, 0, 380),
+		Position = UDim2.new(0.5, -150, 0.5, -190),
+		BackgroundColor3 = Color3.fromRGB(25, 25, 25),
+		BorderSizePixel = 0
+	})
+	v107:Create("UICorner", {
+		Parent = GUI.MainFrame,
+		CornerRadius = UDim.new(0, 6)
+	})
+	v107:Create("UIStroke", {
+		Parent = GUI.MainFrame,
+		Color = Color3.fromRGB(80, 80, 80),
+		Thickness = 1
+	})
+
+	local tween = v107:Create("Frame", {
+		Parent = GUI.MainFrame,
+		Size = UDim2.new(1, 0, 0, 30),
+		BackgroundColor3 = Color3.fromRGB(40, 40, 40),
+		BorderSizePixel = 0
+	})
+
+	v107:RegisterTranslatable(v107:Create("TextLabel", {
+		Parent = tween,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 16
+	}), "title")
+	v107:MakeDraggable(tween)
+
+	local tween2 = v107:Create("Frame", {
+		Parent = GUI.MainFrame,
+		Size = UDim2.new(1, -20, 1, -40),
+		Position = UDim2.new(0, 10, 0, 30),
+		BackgroundTransparency = 1
+	})
+	local tween3 = v107:Create("Frame", {
+		Parent = tween2,
+		Size = UDim2.new(1, 0, 0, 30),
+		BackgroundTransparency = 1
+	})
+	local tween4 = v107:Create("Frame", {
+		Parent = tween,
+		Size = UDim2.new(1, 0, 1, 0),
+		BackgroundTransparency = 1,
+		Visible = UserInputService.TouchEnabled
+	})
+	local tween5 = v107:Create("TextButton", {
+		Parent = tween4,
+		Size = UDim2.new(0, 30, 0, 30),
+		Position = UDim2.new(0, 5, 0, 0),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.SourceSansBold,
+		Text = "<",
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 20
+	})
+	local tween6 = v107:Create("TextButton", {
+		Parent = tween4,
+		Size = UDim2.new(0, 30, 0, 30),
+		Position = UDim2.new(1, -35, 0, 0),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.SourceSansBold,
+		Text = ">",
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 20
+	})
+
+	frames = {}
+	GUI.Tabs = {}
+
+	local t11 = {
+		"build_tab",
+		"stealer_tab",
+		"options_tab",
+		"info_tab"
+	}
+	local n2 = 1
+
+	local function v116(p28)
+		if not p27.State.isBuilding then
+			local v117 = nil
+			local v118
+
+			if type(p28) ~= "number" then
+				local v119, v120
+
+				v119, v120, v118 = ipairs(t11)
+
+				while true do
+					local v121
+
+					v118, v121 = v119(v120, v118)
+
+					if v118 == nil then
+						break
+					end
+
+					if v121 == p28 then
+						if v118 then
+							GUI.Tabs[t11[n2]].BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+							frames[t11[n2]].Visible = false
+							n2 = v118
+							GUI.Tabs[t11[n2]].BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+							frames[t11[n2]].Visible = true
+
+							return
+						else
+							return
+						end
+					end
+				end
+
+				v118 = v117
+			else
+				v118 = p28
+			end
+
+			if v118 then
+				GUI.Tabs[t11[n2]].BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+				frames[t11[n2]].Visible = false
+				n2 = v118
+				GUI.Tabs[t11[n2]].BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+				frames[t11[n2]].Visible = true
+
+				return
+			else
+				return
+			end
+		end
+	end
+
+	table.insert(p27.Connections, tween5.MouseButton1Click:Connect(function()
+		v116((n2 - 2 + #t11) % #t11 + 1)
+	end))
+	table.insert(p27.Connections, tween6.MouseButton1Click:Connect(function()
+		v116(n2 % #t11 + 1)
+	end))
+
+	local v122, v123, v124 = ipairs(t11)
+	local v125 = n2
+	local v126 = v116
+	local v127 = GUI
+
+	while true do
+		local v128
+
+		v124, v128 = v122(v123, v124)
+
+		if v124 == nil then
+			break
+		end
+
+		local tween7 = v107:Create("TextButton", {
+			Parent = tween3,
+			Size = UDim2.new(0.25, -2, 1, 0),
+			Position = UDim2.new(0.25 * (v124 - 1), 0, 0, 0),
+			BackgroundColor3 = Color3.fromRGB(40, 40, 40),
+			Font = Enum.Font.SourceSansSemibold,
+			TextColor3 = Color3.fromRGB(200, 200, 200),
+			TextSize = 14,
+			BorderSizePixel = 0
+		})
+
+		v127.Tabs[v128] = tween7
+		v107:RegisterTranslatable(tween7, v128)
+		frames[v128] = v107:Create("Frame", {
+			Parent = tween2,
+			Size = UDim2.new(1, 0, 1, -35),
+			Position = UDim2.new(0, 0, 0, 35),
+			BackgroundTransparency = 1,
+			Visible = false
+		})
+		table.insert(p27.Connections, tween7.MouseButton1Click:Connect(function()
+			v126(v124)
+		end))
+	end
+
+	v126(v125)
+
+	local build_tab = frames.build_tab
+	local tween7 = v107:Create("Frame", {
+		Parent = build_tab,
+		Size = UDim2.new(1, 0, 0, 30),
+		Position = UDim2.new(0, 0, 0, 5),
+		BackgroundTransparency = 1
+	})
+
+	v127.AssetIdBox = v107:Create("TextBox", {
+		Parent = tween7,
+		Size = UDim2.new(1, -55, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(40, 40, 40),
+		Font = Enum.Font.SourceSans,
+		TextSize = 14,
+		TextColor3 = Color3.fromRGB(255, 255, 255)
+	})
+	v107:RegisterTranslatable(v127.AssetIdBox, "asset_id_placeholder", true)
+	v127.ListFilesButton = v107:Create("TextButton", {
+		Parent = tween7,
+		Size = UDim2.new(0, 50, 1, 0),
+		Position = UDim2.new(1, -50, 0, 0),
+		BackgroundColor3 = Color3.fromRGB(60, 60, 60),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14
+	})
+	v107:RegisterTranslatable(v127.ListFilesButton, "list_files_button")
+
+	local tween8 = v107:Create("Frame", {
+		Parent = build_tab,
+		Size = UDim2.new(1, 0, 0, 30),
+		Position = UDim2.new(0, 0, 0, 40),
+		BackgroundTransparency = 1
+	})
+
+	v107:Create("UIListLayout", {
+		Parent = tween8,
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 5)
+	})
+	v127.LoadIdButton = v107:Create("TextButton", {
+		Parent = tween8,
+		Size = UDim2.new(0.5, -3, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(0, 120, 255),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14
+	})
+	v107:RegisterTranslatable(v127.LoadIdButton, "load_id_button")
+	v127.LoadFileButton = v107:Create("TextButton", {
+		Parent = tween8,
+		Size = UDim2.new(0.5, -2, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(20, 140, 20),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14
+	})
+	v107:RegisterTranslatable(v127.LoadFileButton, "load_file_button")
+
+	local tween9 = v107:Create("Frame", {
+		Parent = build_tab,
+		Size = UDim2.new(1, 0, 0, 20),
+		Position = UDim2.new(0, 0, 0, 75),
+		BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+	})
+
+	v107:Create("UICorner", {
+		Parent = tween9,
+		CornerRadius = UDim.new(0, 4)
+	})
+	v127.ProgressBar = v107:Create("Frame", {
+		Parent = tween9,
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = Color3.fromRGB(0, 120, 255),
+		BorderSizePixel = 0
+	})
+	v107:Create("UICorner", {
+		Parent = v127.ProgressBar,
+		CornerRadius = UDim.new(0, 4)
+	})
+	v127.StatusLabel = v107:Create("TextLabel", {
+		Parent = tween9,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.SourceSansSemibold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 12
+	})
+	v107:RegisterTranslatable(v127.StatusLabel, "status_idle")
+	v127.BuildButton = v107:Create("TextButton", {
+		Parent = build_tab,
+		Size = UDim2.new(1, 0, 0, 40),
+		Position = UDim2.new(0, 0, 0, 100),
+		BackgroundColor3 = Color3.fromRGB(0, 180, 100),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 20
+	})
+	v107:RegisterTranslatable(v127.BuildButton, "build_button")
+
+	local tween10 = v107:Create("Frame", {
+		Parent = build_tab,
+		Size = UDim2.new(1, 0, 0, 30),
+		Position = UDim2.new(0, 0, 0, 150),
+		BackgroundTransparency = 1
+	})
+
+	v107:Create("UIListLayout", {
+		Parent = tween10,
+		FillDirection = Enum.FillDirection.Horizontal,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		Padding = UDim.new(0, 5)
+	})
+	v127.PauseButton = v107:Create("TextButton", {
+		Parent = tween10,
+		Size = UDim2.new(0.3, 0, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(255, 165, 0),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14
+	})
+	v107:RegisterTranslatable(v127.PauseButton, "pause_button")
+	v127.StopButton = v107:Create("TextButton", {
+		Parent = tween10,
+		Size = UDim2.new(0.3, 0, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(230, 60, 60),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14
+	})
+	v107:RegisterTranslatable(v127.StopButton, "stop_button")
+	v127.DestroyButton = v107:Create("TextButton", {
+		Parent = tween10,
+		Size = UDim2.new(0.3, 0, 1, 0),
+		BackgroundColor3 = Color3.fromRGB(180, 40, 180),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14
+	})
+	v107:RegisterTranslatable(v127.DestroyButton, "destroy_button")
+	v127.InfoLabel = v107:Create("TextLabel", {
+		Parent = build_tab,
+		Size = UDim2.new(1, 0, 1, -190),
+		Position = UDim2.new(0, 0, 0, 190),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.SourceSansItalic,
+		TextColor3 = Color3.fromRGB(150, 150, 150),
+		TextSize = 12,
+		Text = ""
+	})
+	v127.FileListFrame = v107:Create("ScrollingFrame", {
+		Parent = v127.ScreenGui,
+		BackgroundColor3 = Color3.fromRGB(40, 40, 40),
+		BorderSizePixel = 1,
+		BorderColor3 = Color3.fromRGB(80, 80, 80),
+		Visible = false,
+		ZIndex = 11
+	})
+	v107:Create("UIListLayout", {
+		Parent = v127.FileListFrame
+	})
+	v107:Create("UICorner", {
+		Parent = v127.FileListFrame,
+		CornerRadius = UDim.new(0, 4)
+	})
+
+	local stealer_tab = frames.stealer_tab
+
+	v107:Create("UIListLayout", {
+		Parent = stealer_tab,
+		Padding = UDim.new(0, 10),
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		VerticalAlignment = Enum.VerticalAlignment.Center
+	})
+	v127.StealButton = v107:Create("TextButton", {
+		Parent = stealer_tab,
+		Size = UDim2.new(0.9, 0, 0, 50),
+		BackgroundColor3 = Color3.fromRGB(200, 50, 50),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 18
+	})
+	v107:RegisterTranslatable(v127.StealButton, "steal_button")
+	v127.StealerStatusLabel = v107:Create("TextLabel", {
+		Parent = stealer_tab,
+		Size = UDim2.new(0.9, 0, 0.5, 0),
+		Font = Enum.Font.SourceSans,
+		TextSize = 14,
+		TextColor3 = Color3.fromRGB(200, 200, 200),
+		TextWrapped = true,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		BackgroundTransparency = 1
+	})
+	v107:RegisterTranslatable(v127.StealerStatusLabel, "stealer_status_idle")
+
+	local options_tab = frames.options_tab
+
+	v107:Create("UIListLayout", {
+		Parent = options_tab,
+		Padding = UDim.new(0, 2)
+	})
+	v107:RegisterTranslatable(v107:Create("TextLabel", {
+		Parent = options_tab,
+		Size = UDim2.new(1, 0, 0, 20),
+		BackgroundTransparency = 1,
+		Font = Enum.Font.SourceSans,
+		TextColor3 = Color3.fromRGB(200, 200, 200),
+		TextSize = 14,
+		TextXAlignment = Enum.TextXAlignment.Left
+	}), "language_setting")
+	v127.LangDropdown = v107:Create("TextButton", {
+		Parent = options_tab,
+		Size = UDim2.new(1, 0, 0, 25),
+		BackgroundColor3 = Color3.fromRGB(40, 40, 40),
+		Font = Enum.Font.SourceSansSemibold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14,
+		Text = p27.State.currentLanguage
+	})
+
+	local tween11 = v107:Create("ScrollingFrame", {
+		Parent = v127.ScreenGui,
+		BackgroundColor3 = Color3.fromRGB(40, 40, 40),
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 10,
+		ClipsDescendants = true,
+		ScrollBarThickness = 4
+	})
+
+	v107:Create("UIListLayout", {
+		Parent = tween11,
+		Padding = UDim.new(0, 2)
+	})
+	v107:Create("UICorner", {
+		Parent = tween11,
+		CornerRadius = UDim.new(0, 4)
+	})
+	v127.ClickOff = v107:Create("TextButton", {
+		Parent = v127.ScreenGui,
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 9,
+		Visible = false,
+		Text = ""
+	})
+	table.insert(p27.Connections, v127.ClickOff.MouseButton1Click:Connect(function()
+		tween11.Visible = false
+		v127.FileListFrame.Visible = false
+		v127.ClickOff.Visible = false
+	end))
+	table.insert(p27.Connections, v127.LangDropdown.MouseButton1Click:Connect(function()
+		local visible = not tween11.Visible
+
+		tween11.Visible = visible
+		v127.ClickOff.Visible = visible
+
+		if not visible then
+			return
+		end
+
+		tween11.Size = UDim2.new(0, v127.LangDropdown.AbsoluteSize.X, 0, math.min(#t2 * 27, 200))
+		tween11.Position = UDim2.new(0, v127.LangDropdown.AbsolutePosition.X, 0, v127.LangDropdown.AbsolutePosition.Y + v127.LangDropdown.AbsoluteSize.Y)
+	end))
+
+	local v139, v140, v141 = ipairs(t2)
+	local v142 = tween11
+
+	while true do
+		local v143
+
+		v141, v143 = v139(v140, v141)
+
+		if v141 == nil then
+			break
+		end
+
+		local tween12 = v107:Create("TextButton", {
+			Parent = v142,
+			Size = UDim2.new(1, -4, 0, 25),
+			BackgroundColor3 = Color3.fromRGB(50, 50, 50),
+			Text = v143,
+			Font = Enum.Font.SourceSans,
+			TextSize = 14,
+			TextColor3 = Color3.fromRGB(255, 255, 255)
+		})
+
+		table.insert(p27.Connections, tween12.MouseButton1Click:Connect(function()
+			p27.State.currentLanguage = v143
+			v127.LangDropdown.Text = v143
+			p27:UpdateAllTexts()
+			v142.Visible = false
+			v127.ClickOff.Visible = false
+		end))
+	end
+
+	v107:CreateSlider(options_tab, "build_delay_setting", 0, 0.5, p27.Settings.BuildDelay, false, function(p29)
+		p27.Settings.BuildDelay = p29
+	end)
+	v107:CreateSlider(options_tab, "rotation_setting", -180, 180, p27.Settings.BuildRotation, true, function(p30)
+		p27.Settings.BuildRotation = p30
+	end)
+	v107:CreateSlider(options_tab, "offset_z_setting", -100, 100, p27.Settings.BuildOffset.Z, true, function(p31)
+		p27.Settings.BuildOffset = Vector3.new(p27.Settings.BuildOffset.X, p27.Settings.BuildOffset.Y, p31)
+	end)
+
+	local info_tab = frames.info_tab
+
+	v107:Create("UIListLayout", {
+		Parent = info_tab,
+		Padding = UDim.new(0, 5)
+	})
+
+	local function v146(p32)
+		local tween12 = v107:Create("Frame", {
+			Parent = info_tab,
+			Size = UDim2.new(1, 0, 0, 20),
+			BackgroundTransparency = 1
+		})
+
+		v107:RegisterTranslatable(v107:Create("TextLabel", {
+			Parent = tween12,
+			Size = UDim2.fromScale(0.5, 1),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.SourceSans,
+			TextSize = 14,
+			TextColor3 = Color3.fromRGB(200, 200, 200),
+			TextXAlignment = Enum.TextXAlignment.Left
+		}), p32)
+
+		return v107:Create("TextLabel", {
+			Parent = tween12,
+			Size = UDim2.new(0.5, -5, 1, 0),
+			Position = UDim2.fromScale(0.5, 0),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.SourceSansBold,
+			TextSize = 14,
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextXAlignment = Enum.TextXAlignment.Right,
+			Text = p27:GetText("not_available")
+		})
+	end
+
+	local v148 = v146("model_name_label")
+	local v149 = v146("part_count_label")
+
+	v127.ScriptCount = v146("script_count_label")
+	v127.PartCount = v149
+	v127.ModelName = v148
+
+	local tween12 = v107:Create("TextButton", {
+		Parent = v127.ScreenGui,
+		Size = UDim2.new(0, 50, 0, 25),
+		Position = UDim2.new(1, -60, 1, -35),
+		BackgroundColor3 = Color3.fromRGB(25, 25, 25),
+		Font = Enum.Font.SourceSansBold,
+		TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 14
+	})
+
+	v107:RegisterTranslatable(tween12, "gui_toggle_label")
+	table.insert(p27.Connections, tween12.MouseButton1Click:Connect(function()
+		p27.State.guiVisible = not p27.State.guiVisible
+		v127.MainFrame.Visible = p27.State.guiVisible
+	end))
+	p27:UpdateAllTexts()
+	p27:UpdateGUIState()
+end
+function robloxCore.UpdateGUIState(p33)
+	local GUI = p33.GUI
+	local State = p33.State
+	local v153 = State.currentSourceModel ~= nil
+	local isBuilding = State.isBuilding
+
+	local function v155(p34, p35, p36, p37)
+		if not p34 then
+			return
+		end
+
+		p34.Selectable = p35
+		p34.BackgroundColor3 = p35 and p36 and p36 or p37
+	end
+
+	v155(GUI.LoadIdButton, not isBuilding, Color3.fromRGB(0, 120, 255), Color3.fromRGB(80, 80, 80))
+
+	local LoadFileButton = GUI.LoadFileButton
+	local v157
+
+	if isBuilding then
+		v157 = false
+	else
+		v157 = listfiles
+	end
+
+	v155(LoadFileButton, v157, Color3.fromRGB(20, 140, 20), Color3.fromRGB(80, 80, 80))
+
+	local BuildButton = GUI.BuildButton
+	local v159
+
+	if not v153 then
+		v155(BuildButton, v153, Color3.fromRGB(0, 180, 100), Color3.fromRGB(80, 80, 80))
+		v155(GUI.PauseButton, isBuilding, State.isPaused and Color3.fromRGB(0, 180, 100) or Color3.fromRGB(255, 165, 0), Color3.fromRGB(80, 80, 80))
+		p33.GUIElementsToTranslate[GUI.PauseButton].key = State.isPaused and "resume_button" or "pause_button"
+		v155(GUI.StopButton, isBuilding, Color3.fromRGB(230, 60, 60), Color3.fromRGB(80, 80, 80))
+		v155(GUI.DestroyButton, not isBuilding and #State.builtParts > 0 and true or false, Color3.fromRGB(180, 40, 180), Color3.fromRGB(80, 80, 80))
+		GUI.LangDropdown.Selectable = not isBuilding
+		GUI.LangDropdown.BackgroundColor3 = not isBuilding and Color3.fromRGB(40, 40, 40) or Color3.fromRGB(80, 80, 80)
+		v212, v213, v214 = pairs(GUI.Tabs)
+
+		while true do
+			v214, v159 = v212(v213, v214)
+
+			if v214 == nil then
+				break
+			end
+
+			v159.Selectable = not isBuilding
+			v159.TextColor3 = not isBuilding and Color3.fromRGB(200, 200, 200) or Color3.fromRGB(100, 100, 100)
+		end
+
+		p33:UpdateAllTexts()
+
+		return
+	end
+
+	v153 = not isBuilding
+	v155(BuildButton, v153, Color3.fromRGB(0, 180, 100), Color3.fromRGB(80, 80, 80))
+	v155(GUI.PauseButton, isBuilding, State.isPaused and Color3.fromRGB(0, 180, 100) or Color3.fromRGB(255, 165, 0), Color3.fromRGB(80, 80, 80))
+	p33.GUIElementsToTranslate[GUI.PauseButton].key = State.isPaused and "resume_button" or "pause_button"
+	v155(GUI.StopButton, isBuilding, Color3.fromRGB(230, 60, 60), Color3.fromRGB(80, 80, 80))
+	v155(GUI.DestroyButton, not isBuilding and #State.builtParts > 0 and true or false, Color3.fromRGB(180, 40, 180), Color3.fromRGB(80, 80, 80))
+	GUI.LangDropdown.Selectable = not isBuilding
+	GUI.LangDropdown.BackgroundColor3 = not isBuilding and Color3.fromRGB(40, 40, 40) or Color3.fromRGB(80, 80, 80)
+
+	local v160, v161, v162 = pairs(GUI.Tabs)
+
+	while true do
+		v162, v159 = v160(v161, v162)
+
+		if v162 == nil then
+			break
+		end
+
+		v159.Selectable = not isBuilding
+		v159.TextColor3 = not isBuilding and Color3.fromRGB(200, 200, 200) or Color3.fromRGB(100, 100, 100)
+	end
+
+	p33:UpdateAllTexts()
+end
+function robloxCore.UpdateInfoTab(p38)
+	local currentSourceModel = p38.State.currentSourceModel
+	local GUI = p38.GUI
+
+	if currentSourceModel then
+		local n3 = 0
+		local n4 = 0
+
+		for _, descendant in ipairs(currentSourceModel:GetDescendants()) do
+			if descendant:IsA("BasePart") then
+				n4 = n4 + 1
+			elseif descendant:IsA("Script") or descendant:IsA("LocalScript") then
+				n3 = n3 + 1
+			end
+		end
+
+		GUI.ModelName.Text = currentSourceModel.Name:sub(1, 25)
+		GUI.PartCount.Text = tostring(n4)
+		GUI.ScriptCount.Text = tostring(n3)
+	else
+		local ModelName = GUI.ModelName
+		local PartCount = GUI.PartCount
+		local ScriptCount = GUI.ScriptCount
+		local text = p38:GetText("not_available")
+		local text2 = p38:GetText("not_available")
+
+		ScriptCount.Text = p38:GetText("not_available")
+		PartCount.Text = text2
+		ModelName.Text = text
+	end
+end
+function robloxCore.UpdateAllTexts(p39)
+	for k, v in pairs(p39.GUIElementsToTranslate) do
+		local text = p39:GetText(v.key)
+
+		if v.isPlaceholder then
+			k.PlaceholderText = text
+		else
+			k.Text = text
+		end
+	end
+end
+function robloxCore.ConnectEvents(p40)
+	local GUI = p40.GUI
+
+	table.insert(p40.Connections, GUI.LoadIdButton.MouseButton1Click:Connect(function()
+		p40:LoadAsset(GUI.AssetIdBox.Text)
+	end))
+	table.insert(p40.Connections, GUI.LoadFileButton.MouseButton1Click:Connect(function()
+		p40:LoadFromFile(GUI.AssetIdBox.Text)
+	end))
+	table.insert(p40.Connections, GUI.StealButton.MouseButton1Click:Connect(function()
+		task.spawn(function()
+			p40:StealBuild()
+		end)
+	end))
+	table.insert(p40.Connections, GUI.ListFilesButton.MouseButton1Click:Connect(function()
+		local FileListFrame = GUI.FileListFrame
+		local ClickOff = GUI.ClickOff
+		local visible = not FileListFrame.Visible
+
+		FileListFrame.Visible = visible
+		ClickOff.Visible = visible
+
+		if not visible then
+			return
+		end
+
+		for _, child in ipairs(FileListFrame:GetChildren()) do
+			if not child:IsA("UILayout") then
+				child:Destroy()
+			end
+		end
+
+		local AbsolutePosition = GUI.AssetIdBox.AbsolutePosition
+		local AbsoluteSize = GUI.AssetIdBox.AbsoluteSize
+
+		FileListFrame.Size = UDim2.new(0, AbsoluteSize.X, 0, 150)
+		FileListFrame.Position = UDim2.new(0, AbsolutePosition.X, 0, AbsolutePosition.Y + AbsoluteSize.Y + 2)
+
+		local ok, result = pcall(listfiles, "")
+		local t12 = {}
+
+		if ok and type(result) == "table" then
+			for _, v in ipairs(result) do
+				if v:match("%.txt$") then
+					table.insert(t12, v)
+				end
+			end
+		else
+			warn("[RobloxCore] listfiles() Error:", tostring(result))
+		end
+
+		if #t12 <= 0 then
+			local v190 = t10
+			local Create = v190.Create
+			local t13 = {
+				Parent = FileListFrame,
+				Size = UDim2.new(1, -4, 0, 25),
+				BackgroundTransparency = 1,
+				TextColor3 = Color3.fromRGB(200, 200, 200),
+				Text = p40:GetText("status_no_files_found"),
+				TextSize = 12
+			}
+
+			Create(v190, "TextLabel", t13)
+		else
+			for _, v in ipairs(t12) do
+				local tween = t10:Create("TextButton", {
+					Parent = FileListFrame,
+					Size = UDim2.new(1, -4, 0, 25),
+					BackgroundColor3 = Color3.fromRGB(50, 50, 50),
+					Text = v,
+					Font = Enum.Font.SourceSans,
+					TextSize = 12,
+					TextColor3 = Color3.fromRGB(255, 255, 255)
+				})
+
+				table.insert(p40.Connections, tween.MouseButton1Click:Connect(function()
+					GUI.AssetIdBox.Text = v:gsub("%.txt$", ""):gsub("%.json$", "")
+					FileListFrame.Visible = false
+					ClickOff.Visible = false
+				end))
+			end
+		end
+	end))
+	table.insert(p40.Connections, GUI.BuildButton.MouseButton1Click:Connect(function()
+		task.spawn(function()
+			p40:BuildModel()
+		end)
+	end))
+	table.insert(p40.Connections, GUI.DestroyButton.MouseButton1Click:Connect(function()
+		p40:DestroyLastBuild()
+	end))
+	table.insert(p40.Connections, GUI.PauseButton.MouseButton1Click:Connect(function()
+		if not p40.State.isBuilding then
+			return
+		end
+
+		p40.State.isPaused = not p40.State.isPaused
+		p40:UpdateGUIState()
+	end))
+	table.insert(p40.Connections, GUI.StopButton.MouseButton1Click:Connect(function()
+		if not p40.State.isBuilding then
+			return
+		end
+
+		p40.State.stopRequested = true
+	end))
+	table.insert(p40.Connections, UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed then
+			return
+		end
+
+		if input.KeyCode ~= Enum.KeyCode.RightControl then
+			return
+		end
+
+		p40.State.guiVisible = not p40.State.guiVisible
+		GUI.MainFrame.Visible = p40.State.guiVisible
+	end))
+end
+function robloxCore.Destroy(p41)
+	if p41.State.currentSourceModel then
+		p41.State.currentSourceModel:Destroy()
+	end
+
+	local v196
+
+	if not (p41.GUI and p41.GUI.ScreenGui) then
+		v265, v266, v267 = ipairs(p41.Connections)
+
+		while true do
+			v267, v196 = v265(v266, v267)
+
+			if v267 == nil then
+				break
+			end
+
+			v196:Disconnect()
+		end
+
+		table.clear(p41.Connections)
+		table.clear(p41.GUIElementsToTranslate)
+		getgenv().RobloxCore = nil
+
+		return
+	end
+
+	p41.GUI.ScreenGui:Destroy()
+
+	local v197, v198, v199 = ipairs(p41.Connections)
+
+	while true do
+		v199, v196 = v197(v198, v199)
+
+		if v199 == nil then
+			break
+		end
+
+		v196:Disconnect()
+	end
+
+	table.clear(p41.Connections)
+	table.clear(p41.GUIElementsToTranslate)
+	getgenv().RobloxCore = nil
+end
+
+local v200 = robloxCore
+
+robloxCore.CreateGUI(v200)
+
+local v201 = robloxCore
+
+robloxCore.ConnectEvents(v201)
