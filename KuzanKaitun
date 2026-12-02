@@ -1,0 +1,57 @@
+Config = {
+
+    Team = "Pirates",
+
+    FastTween = true,
+
+    AutoHop = false,
+
+    HopWhenIdle = false,
+
+    FpsBoost = true,
+
+    FpsCap = 60,
+
+  RemoveSFX = true,
+
+    BlockAcc = false,
+
+    BlackScreen = false,
+
+  ["Buy Haki"] = {
+
+    Skyjump = true,
+
+    Buso = true,
+
+    Soru = true,
+
+    Observation = true
+
+  },
+
+    CursedDualKatana = true,
+
+    SoulGuitar = true,
+
+    FarmBoneForx2EXP = false,
+
+  ["Auto Hop API"] = {
+
+    RipIndra = true,
+
+    DoughKing = true,
+
+    FullMoon = true
+
+  },
+
+    WebhookEnabled = false,
+
+    WebhookUrl = "",
+
+    WebhookIntervalMinutes = 5
+
+}
+
+loadstring(game:HttpGet("https://vxezestudio.online/api/scripts/script_gO0m1pRtxRdpe/stream/init"))()
